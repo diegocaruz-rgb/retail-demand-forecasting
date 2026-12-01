@@ -7,7 +7,6 @@ from pathlib import Path
 from retail_forecasting.config.settings import (
     SELECTED_FAMILIES,
     SELECTED_STORES,
-    SELECTION_CUTOFF,
 )
 from retail_forecasting.config.spark_session import create_spark_session
 from retail_forecasting.medallion.silver.quality import validate_train_data
@@ -48,7 +47,6 @@ def run_silver_pipeline(
             df=df_silver,
             stores=SELECTED_STORES,
             families=SELECTED_FAMILIES,
-            cutoff_date=SELECTION_CUTOFF,
         )
 
         # 5. Guardar en formato Parquet

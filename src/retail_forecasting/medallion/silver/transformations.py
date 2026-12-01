@@ -35,14 +35,13 @@ def cast_train_columns(df: DataFrame) -> DataFrame:
         F.col("onpromotion").cast("integer").alias("onpromotion"),
     )
 
-
 def select_forecasting_series(
     df: DataFrame,
     stores: tuple[int, ...],
     families: tuple[str, ...],
-    cutoff_date: date,
+    cutoff_date: date | None = None,
 ) -> DataFrame:
-    """Seleccionar tiendas, familias y fechas para forecasting."""
+    """Seleccionar series con un corte temporal opcional."""
 
     if not stores:
         raise ValueError("La selección de tiendas está vacía")
@@ -50,8 +49,15 @@ def select_forecasting_series(
     if not families:
         raise ValueError("La selección de familias está vacía")
 
-    return df.filter(
+    result = df.filter(
         F.col("store_nbr").isin(*stores)
         & F.col("family").isin(*families)
-        & (F.col("date") <= F.lit(cutoff_date))
     )
+
+    if cutoff_date is not None:
+        result = result.filter(
+            F.col("date") <= F.lit(cutoff_date)
+        )
+
+    return result
+

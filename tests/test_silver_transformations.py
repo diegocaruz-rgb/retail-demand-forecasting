@@ -117,3 +117,91 @@ def test_select_forecasting_series_sin_familias(
             families=(),
             cutoff_date=date(2016, 12, 31),
         )
+
+def test_select_series_without_cutoff(
+    spark: SparkSession,
+) -> None:
+    """Conservar todo el histórico de las series seleccionadas."""
+
+    df = spark.createDataFrame(
+        [
+            (date(2016, 12, 31), 3, "DAIRY", 100.0),
+            (date(2017, 1, 1), 3, "DAIRY", 200.0),
+            (date(2017, 8, 15), 3, "DAIRY", 300.0),
+            (date(2017, 1, 1), 99, "DAIRY", 400.0),
+            (date(2017, 1, 1), 3, "OTHER", 500.0),
+        ],
+        ["date", "store_nbr", "family", "sales"],
+    )
+
+    result = select_forecasting_series(
+        df,
+        stores=(3,),
+        families=("DAIRY",),
+    )
+
+    rows = result.orderBy("date").collect()
+
+    assert len(rows) == 3
+    assert rows[0]["date"] == date(2016, 12, 31)
+    assert rows[-1]["date"] == date(2017, 8, 15)
+
+    assert all(row["store_nbr"] == 3 for row in rows)
+    assert all(row["family"] == "DAIRY" for row in rows)
+
+
+def test_select_series_with_cutoff(
+    spark: SparkSession,
+) -> None:
+    """Respetar el límite temporal cuando se especifica."""
+
+    df = spark.createDataFrame(
+        [
+            (date(2016, 12, 30), 3, "DAIRY", 100.0),
+            (date(2016, 12, 31), 3, "DAIRY", 200.0),
+            (date(2017, 1, 1), 3, "DAIRY", 300.0),
+        ],
+        ["date", "store_nbr", "family", "sales"],
+    )
+
+    result = select_forecasting_series(
+        df,
+        stores=(3,),
+        families=("DAIRY",),
+        cutoff_date=date(2016, 12, 31),
+    )
+
+    rows = result.orderBy("date").collect()
+
+    assert len(rows) == 2
+    assert rows[-1]["date"] == date(2016, 12, 31)
+
+
+def test_select_series_explicit_none(
+    spark: SparkSession,
+) -> None:
+    """Comprobar que None equivale a omitir el corte."""
+
+    df = spark.createDataFrame(
+        [
+            (date(2016, 12, 31), 3, "DAIRY", 100.0),
+            (date(2017, 8, 15), 3, "DAIRY", 200.0),
+        ],
+        ["date", "store_nbr", "family", "sales"],
+    )
+
+    implicit = select_forecasting_series(
+        df,
+        stores=(3,),
+        families=("DAIRY",),
+    )
+
+    explicit = select_forecasting_series(
+        df,
+        stores=(3,),
+        families=("DAIRY",),
+        cutoff_date=None,
+    )
+
+    assert implicit.exceptAll(explicit).count() == 0
+    assert explicit.exceptAll(implicit).count() == 0
