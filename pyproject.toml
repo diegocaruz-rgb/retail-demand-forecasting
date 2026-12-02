@@ -10,6 +10,12 @@ description = "Retail Demand Forecasting Platform"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "pyspark==4.0.1",
+    "numpy==2.5.5",
+    "pandas==3.1.1",
+    "polars==2.2.0",
+    "pyarrow==26.0.1",
+    "scikit-learn==1.9.1",
+    "xgboost==3.4.1",
 ]
 
 [project.optional-dependencies]
@@ -17,6 +23,7 @@ dev = [
     "pytest==9.2.0",
     "ruff==0.17.5",
     "mypy==2.4.1",
+    "matplotlib==3.11.2",
 ]
 
 [tool.setuptools.packages.find]
