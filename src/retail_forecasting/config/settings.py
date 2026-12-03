@@ -90,3 +90,72 @@ def validate_feature_config(
 # Cobertura temporal del histórico de entrenamiento.
 HISTORY_START_DATE: date = date(2013, 1, 1)
 HISTORY_END_DATE: date = date(2017, 8, 15)
+
+# Configuración del modelo de forecasting.
+
+TARGET_COLUMN: str = "sales"
+
+DATE_COLUMN: str = "date"
+
+SERIES_COLUMNS: tuple[str, ...] = (
+    "store_nbr",
+    "family",
+)
+
+CATEGORICAL_FEATURES: tuple[str, ...] = (
+    "store_nbr",
+    "family",
+)
+
+EXOGENOUS_FEATURES: tuple[str, ...] = (
+    "onpromotion",
+)
+
+CALENDAR_FEATURES: tuple[str, ...] = (
+    "year",
+    "month",
+    "day_of_month",
+    "day_of_week",
+    "day_of_year",
+    "week_of_year",
+    "quarter",
+    "is_weekend",
+)
+
+LAG_FEATURES: tuple[str, ...] = tuple(
+    f"sales_lag_{lag}"
+    for lag in SALES_LAGS
+)
+
+ROLLING_FEATURES: tuple[str, ...] = tuple(
+    f"sales_rolling_{stat}_{window}"
+    for window in ROLLING_WINDOWS
+    for stat in ("mean", "std")
+)
+
+NUMERICAL_FEATURES: tuple[str, ...] = (
+    EXOGENOUS_FEATURES
+    + CALENDAR_FEATURES
+    + LAG_FEATURES
+    + ROLLING_FEATURES
+)
+
+MODEL_FEATURES: tuple[str, ...] = (
+    CATEGORICAL_FEATURES
+    + NUMERICAL_FEATURES
+)
+
+EXCLUDED_FEATURES: tuple[str, ...] = (
+    "id",
+    DATE_COLUMN,
+    TARGET_COLUMN,
+    "is_missing_date",
+)
+
+# Configuración de evaluación temporal.
+
+N_BACKTEST_FOLDS: int = 5
+
+BACKTEST_STEP: int = FORECAST_HORIZON
+
+TEST_HORIZON: int = FORECAST_HORIZON
