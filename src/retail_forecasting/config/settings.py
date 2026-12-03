@@ -159,3 +159,6 @@ N_BACKTEST_FOLDS: int = 5
 BACKTEST_STEP: int = FORECAST_HORIZON
 
 TEST_HORIZON: int = FORECAST_HORIZON
+
+# Configuración del modelo baseline.
+SEASONAL_PERIOD: int = 7
