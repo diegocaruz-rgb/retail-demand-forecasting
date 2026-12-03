@@ -65,3 +65,6 @@ python_version = "3.12"
 mypy_path = "src"
 strict = true
 warn_unused_configs = true
+[[tool.mypy.overrides]]
+module = ["sklearn", "sklearn.*"]
+ignore_missing_imports = true
