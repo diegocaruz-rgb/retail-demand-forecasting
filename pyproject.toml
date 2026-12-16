@@ -55,6 +55,9 @@ select = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+markers = [
+    "integration: pruebas de integración que utilizan componentes reales",
+]
 
 # ==========================================
 # MYPY - Verificación estática de tipos
