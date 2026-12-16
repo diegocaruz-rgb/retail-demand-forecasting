@@ -55,6 +55,7 @@ htmlcov/
 logs/
 
 # Archivos temporales
+/tmp/
 *.tmp
 *.bak
 .DS_Store
