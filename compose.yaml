@@ -1,0 +1,25 @@
+
+services:
+  medallion:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: retail-forecasting:medallion-v1
+
+    mem_limit: 6g
+    cpus: 2.0
+
+    volumes:
+      - ./data/raw:/app/data/raw:ro
+      - ./tmp/docker_compose:/app/output
+
+    command:
+      - --source
+      - /app/data/raw/train.csv
+      - --bronze
+      - /app/output/bronze/train
+      - --silver
+      - /app/output/silver/train
+      - --gold
+      - /app/output/gold/train
