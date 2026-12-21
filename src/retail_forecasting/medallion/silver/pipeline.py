@@ -14,6 +14,7 @@ from retail_forecasting.medallion.silver.transformations import (
     cast_train_columns,
     select_forecasting_series,
 )
+from retail_forecasting.medallion.storage import write_parquet_safely
 
 
 def run_silver_pipeline(
@@ -50,8 +51,9 @@ def run_silver_pipeline(
         )
 
         # 5. Guardar en formato Parquet
-        df_selected.write.mode("errorifexists").parquet(
-            str(destination_path.resolve())
+        write_parquet_safely(
+            df=df_selected,
+            destination_path=destination_path,
         )
 
         print("Pipeline Silver completado correctamente")

@@ -5,6 +5,10 @@ from pathlib import Path
 
 from pyspark.sql import DataFrame, SparkSession
 
+from retail_forecasting.medallion.storage import (
+    write_parquet_safely,
+)
+
 
 def read_raw_csv(
     spark: SparkSession,
@@ -46,10 +50,17 @@ def write_bronze_parquet(
             f"Modo de escritura no válido: {mode}"
         )
 
+
     path = Path(output_path)
 
-    (
-        df.write
-        .mode(mode)
-        .parquet(str(path.resolve()))
-    )
+    if mode == "errorifexists":
+        write_parquet_safely(
+            df=df,
+            destination_path=path,
+        )
+    else:
+        (
+            df.write
+            .mode(mode)
+            .parquet(str(path.resolve()))
+        )
