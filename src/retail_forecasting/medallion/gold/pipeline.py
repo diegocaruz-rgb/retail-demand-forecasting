@@ -33,6 +33,7 @@ from retail_forecasting.medallion.gold.quality import (
     validate_sales_features,
     validate_series_coverage,
 )
+from retail_forecasting.medallion.storage import write_parquet_safely
 
 
 def build_gold_dataframe(df: DataFrame) -> DataFrame:
@@ -111,8 +112,9 @@ def run_gold_pipeline(
 
             print("Escribiendo datos Gold...")
 
-            df_gold.write.mode("errorifexists").parquet(
-                str(destination_path.resolve())
+            write_parquet_safely(
+                df=df_gold,
+                destination_path=destination_path,
             )
 
             print("\nPipeline Gold completado correctamente")
